@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>道教八字性格测评 - 测评结果</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding-bottom: 50px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        /* 主要结果卡片 */
+        .main-result {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .main-result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .personality-type {
+            font-size: 3em;
+            color: #764ba2;
+            margin: 20px 0;
+            font-weight: bold;
+            animation: fadeInScale 0.5s ease;
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .type-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .type-description {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #555;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        /* 诗词卡片 */
+        .poem-card {
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .poem-card h3 {
+            color: #2d3436;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .poem-text {
+            font-size: 1.3em;
+            line-height: 2;
+            color: #2d3436;
+            font-style: italic;
+            font-family: 'KaiTi', 'STKaiti', serif;
+        }
+        
+        /* 八字信息卡片 */
+        .bazi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .bazi-card h3 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        
+        .four-pillars {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .pillar {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .pillar-title {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .pillar-chars {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'KaiTi', 'STKaiti', serif;
+        }
+        
+        .five-elements {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .element-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .element-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .element-count {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        
+        .element-wood { color: #27ae60; }
+        .element-fire { color: #e74c3c; }
+        .element-earth { color: #f39c12; }
+        .element-metal { color: #95a5a6; }
+        .element-water { color: #3498db; }
+        
+        /* 详细分析卡片 */
+        .detail-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .detail-card h4 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+        }
+        
+        .detail-card h4::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            margin-right: 10px;
+        }
+        
+        .trait-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .trait-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #e8f0fe;
+            color: #667eea;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+        
+        .detail-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .detail-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+        
+        .detail-list li:last-child {
+            border-bottom: none;
+        }
+        
+        /* 建议卡片 */
+        .advice-card {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .advice-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .advice-content {
+            font-size: 1.1em;
+            line-height: 1.8;
+            text-align: center;
+        }
+        
+        /* 幸运元素 */
+        .lucky-elements {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .lucky-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .lucky-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .lucky-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .lucky-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .lucky-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #764ba2;
+            border: 2px solid #764ba2;
+        }
+        
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+        
+        /* 分享模态框 */
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .share-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+        
+        .share-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .share-image {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .four-pillars {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .detail-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🔮 您的八字性格分析报告</h1>
+            <p>基于道教命理学的深度解析</p>
+        </header>
+
+        <!-- 主要结果 -->
+        <div class="main-result">
+            <div class="type-category" id="typeCategory">正官格</div>
+            <div class="personality-type" id="personalityType">天官贵人</div>
+            <div class="type-description" id="typeDescription">
+                天生具有端正威严的气质，做事循规蹈矩，有强烈的责任感和正义感。
+            </div>
+        </div>
+
+        <!-- 诗词 -->
+        <div class="poem-card">
+            <h3>📜 命格诗词</h3>
+            <div class="poem-text" id="poemText">
+                天生贵气自清华，正道而行福自加<br>
+                德配天地心如水，官运亨通笑哈哈
+            </div>
+        </div>
+
+        <!-- 八字信息 -->
+        <div class="bazi-card">
+            <h3>您的四柱八字</h3>
+            <div class="four-pillars" id="fourPillars">
+                <div class="pillar">
+                    <div class="pillar-title">年柱</div>
+                    <div class="pillar-chars" id="yearPillar">甲子</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-title">月柱</div>
+                    <div class="pillar-chars" id="monthPillar">乙丑</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-title">日柱</div>
+                    <div class="pillar-chars" id="dayPillar">丙寅</div>
+                </div>
+                <div class="pillar">
+                    <div class="pillar-title">时柱</div>
+                    <div class="pillar-chars" id="hourPillar">丁卯</div>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 30px;">五行分布</h3>
+            <div class="five-elements" id="fiveElements">
+                <div class="element-item">
+                    <div class="element-name element-wood">木</div>
+                    <div class="element-count element-wood" id="woodCount">2</div>
+                </div>
+                <div class="element-item">
+                    <div class="element-name element-fire">火</div>
+                    <div class="element-count element-fire" id="fireCount">2</div>
+                </div>
+                <div class="element-item">
+                    <div class="element-name element-earth">土</div>
+                    <div class="element-count element-earth" id="earthCount">2</div>
+                </div>
+                <div class="element-item">
+                    <div class="element-name element-metal">金</div>
+                    <div class="element-count element-metal" id="metalCount">1</div>
+                </div>
+                <div class="element-item">
+                    <div class="element-name element-water">水</div>
+                    <div class="element-count element-water" id="waterCount">1</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 详细分析 -->
+        <div class="detail-cards">
+            <div class="detail-card">
+                <h4>性格特质</h4>
+                <div class="trait-tags" id="traits">
+                    <span class="trait-tag">正直诚信</span>
+                    <span class="trait-tag">责任心强</span>
+                    <span class="trait-tag">有领导力</span>
+                    <span class="trait-tag">重视规则</span>
+                </div>
+            </div>
+            
+            <div class="detail-card">
+                <h4>优势长处</h4>
+                <ul class="detail-list" id="strengths">
+                    <li>管理能力强</li>
+                    <li>受人尊敬</li>
+                    <li>做事有原则</li>
+                </ul>
+            </div>
+            
+            <div class="detail-card">
+                <h4>需要注意</h4>
+                <ul class="detail-list" id="weaknesses">
+                    <li>过分拘泥规则</li>
+                    <li>有时显得刻板</li>
+                    <li>不够灵活变通</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 人生建议 -->
+        <div class="advice-card">
+            <h3>🌟 人生指导</h3>
+            <div class="advice-content" id="advice">
+                宜从事管理、法律、教育等需要权威性的行业，注重品德修养，以德服人。切忌急功近利，应循序渐进。
+            </div>
+        </div>
+
+        <!-- 幸运元素 -->
+        <div class="lucky-elements">
+            <h3 style="text-align: center; color: #764ba2; margin-bottom: 20px;">🍀 开运指南</h3>
+            <div class="lucky-grid">
+                <div class="lucky-item">
+                    <div class="lucky-label">幸运颜色</div>
+                    <div class="lucky-value" id="luckyColor">深蓝色</div>
+                </div>
+                <div class="lucky-item">
+                    <div class="lucky-label">幸运数字</div>
+                    <div class="lucky-value" id="luckyNumber">6, 8</div>
+                </div>
+                <div class="lucky-item">
+                    <div class="lucky-label">吉利方位</div>
+                    <div class="lucky-value" id="luckyDirection">北方</div>
+                </div>
+                <div class="lucky-item">
+                    <div class="lucky-label">适合职业</div>
+                    <div class="lucky-value" id="career">管理</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 其他信息 -->
+        <div class="detail-cards">
+            <div class="detail-card">
+                <h4>婚姻感情</h4>
+                <p id="marriage" style="color: #555; line-height: 1.6;">
+                    适合找同样正直可靠的伴侣，重视家庭责任，婚姻稳定。
+                </p>
+            </div>
+            
+            <div class="detail-card">
+                <h4>健康养生</h4>
+                <p id="health" style="color: #555; line-height: 1.6;">
+                    注意心血管健康，避免过度劳累，保持规律作息。
+                </p>
+            </div>
+            
+            <div class="detail-card">
+                <h4>财运事业</h4>
+                <p id="wealth" style="color: #555; line-height: 1.6;">
+                    财运稳定，适合稳健投资，不宜投机冒险。
+                </p>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="saveResult()">
+                📥 保存结果
+            </button>
+            <button class="btn btn-primary" onclick="shareResult()">
+                📤 分享结果
+            </button>
+            <button class="btn btn-secondary" onclick="restart()">
+                🔄 重新测评
+            </button>
+        </div>
+    </div>
+
+    <!-- 分享模态框 -->
+    <div id="shareModal" class="share-modal">
+        <div class="share-content">
+            <h3 class="share-title">分享您的测评结果</h3>
+            <div class="share-image">
+                [二维码或分享图片]
+            </div>
+            <p>长按保存图片分享给朋友</p>
+            <button class="btn btn-primary" onclick="closeShare()">关闭</button>
+        </div>
+    </div>
+
+    <script src="js/bazi.js"></script>
+    <script src="js/types.js"></script>
+    <script>
+        // 页面加载时显示结果
+        window.onload = function() {
+            // 获取测评结果
+            const resultStr = localStorage.getItem('testResult');
+            if (!resultStr) {
+                alert('❌ 未找到测评结果，请先完成测评！');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const result = JSON.parse(resultStr);
+            console.log('测评结果:', result);
+            
+            // 显示结果
+            displayResult(result);
+        };
+
+        // 显示结果
+        function displayResult(result) {
+            const type = result.personalityType;
+            const bazi = result.baziInfo;
+            
+            // 显示人格类型
+            document.getElementById('typeCategory').textContent = type.category;
+            document.getElementById('personalityType').textContent = type.name;
+            document.getElementById('typeDescription').textContent = type.description;
+            
+            // 显示诗词
+            document.getElementById('poemText').innerHTML = type.poem.replace(/，/g, '，<br>');
+            
+            // 显示八字
+            const fourPillars = bazi.fourPillars;
+            document.getElementById('yearPillar').textContent = 
+                fourPillars.year.gan + fourPillars.year.zhi;
+            document.getElementById('monthPillar').textContent = 
+                fourPillars.month.gan + fourPillars.month.zhi;
+            document.getElementById('dayPillar').textContent = 
+                fourPillars.day.gan + fourPillars.day.zhi;
+            document.getElementById('hourPillar').textContent = 
+                fourPillars.hour.gan + fourPillars.hour.zhi;
+            
+            // 显示五行
+            const fiveElements = bazi.fiveElements.distribution;
+            document.getElementById('woodCount').textContent = fiveElements.木;
+            document.getElementById('fireCount').textContent = fiveElements.火;
+            document.getElementById('earthCount').textContent = fiveElements.土;
+            document.getElementById('metalCount').textContent = fiveElements.金;
+            document.getElementById('waterCount').textContent = fiveElements.水;
+            
+            // 显示性格特质
+            const traitsContainer = document.getElementById('traits');
+            traitsContainer.innerHTML = '';
+            type.traits.forEach(trait => {
+                const tag = document.createElement('span');
+                tag.className = 'trait-tag';
+                tag.textContent = trait;
+                traitsContainer.appendChild(tag);
+            });
+            
+            // 显示优势
+            const strengthsList = document.getElementById('strengths');
+            strengthsList.innerHTML = '';
+            type.strengths.forEach(strength => {
+                const li = document.createElement('li');
+                li.textContent = strength;
+                strengthsList.appendChild(li);
+            });
+            
+            // 显示弱点
+            const weaknessesList = document.getElementById('weaknesses');
+            weaknessesList.innerHTML = '';
+            type.weaknesses.forEach(weakness => {
+                const li = document.createElement('li');
+                li.textContent = weakness;
+                weaknessesList.appendChild(li);
+            });
+            
+            // 显示建议
+            document.getElementById('advice').textContent = type.advice;
+            
+            // 显示幸运元素
+            document.getElementById('luckyColor').textContent = type.luckyColor;
+            document.getElementById('luckyNumber').textContent = type.luckyNumber;
+            document.getElementById('luckyDirection').textContent = type.luckyDirection;
+            document.getElementById('career').textContent = type.career[0];
+            
+            // 显示其他信息
+            document.getElementById('marriage').textContent = type.marriage;
+            document.getElementById('health').textContent = type.health;
+            document.getElementById('wealth').textContent = type.wealth;
+        }
+
+        // 保存结果
+        function saveResult() {
+            const result = localStorage.getItem('testResult');
+            const blob = new Blob([result], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `八字测评结果_${new Date().toLocaleDateString()}.json`;
+            a.click();
+            
+            alert('✅ 结果已保存到本地！');
+        }
+
+        // 分享结果
+        function shareResult() {
+            // 显示分享模态框
+            document.getElementById('shareModal').style.display = 'flex';
+            
+            // 这里可以生成分享图片或二维码
+            // 实际项目中可以使用 html2canvas 等库生成图片
+        }
+
+        // 关闭分享
+        function closeShare() {
+            document.getElementById('shareModal').style.display = 'none';
+        }
+
+        // 重新测评
+        function restart() {
+            if (confirm('确定要重新开始测评吗？')) {
+                localStorage.removeItem('currentBazi');
+                localStorage.removeItem('testResult');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

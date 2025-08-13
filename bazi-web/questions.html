@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>道教八字性格测评 - 问卷测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .progress-bar {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .progress-track {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .question-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 20px;
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+        
+        .option:hover {
+            background: #e8f0fe;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #764ba2;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .btn-prev {
+            background: #e0e0e0;
+            color: #666;
+        }
+        
+        .btn-prev:hover:not(:disabled) {
+            background: #d0d0d0;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex-grow: 1;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #764ba2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 进度条 -->
+        <div class="progress-bar">
+            <div class="progress-info">
+                <span>测评进度</span>
+                <span id="progressText">1/20</span>
+            </div>
+            <div class="progress-track">
+                <div id="progressFill" class="progress-fill" style="width: 5%"></div>
+            </div>
+        </div>
+
+        <!-- 问题卡片 -->
+        <div class="question-card">
+            <h2 id="questionTitle" class="question-title">
+                当清晨第一缕阳光照进房间，您的第一反应是？
+            </h2>
+            
+            <div id="options" class="options">
+                <!-- 选项将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="navigation">
+                <button id="prevBtn" class="btn btn-prev" onclick="previousQuestion()" disabled>
+                    上一题
+                </button>
+                <button id="nextBtn" class="btn btn-next" onclick="nextQuestion()" disabled>
+                    下一题
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h3>正在分析您的答案...</h3>
+            <p>根据道教八字理论计算中</p>
+        </div>
+    </div>
+
+    <script src="js/bazi.js"></script>
+    <script src="js/types.js"></script>
+    <script src="js/questions-data.js"></script>
+    <script>
+        // 全局变量
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let questions = [];
+        let baziInfo = null;
+
+        // 页面加载时初始化
+        window.onload = function() {
+            // 获取保存的八字信息
+            const savedBazi = localStorage.getItem('currentBazi');
+            if (!savedBazi) {
+                alert('❌ 未找到八字信息，请先进行八字计算！');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            baziInfo = JSON.parse(savedBazi);
+            console.log('加载的八字信息:', baziInfo);
+            
+            // 根据八字信息选择合适的题目
+            questions = selectQuestions(baziInfo);
+            console.log('选择的题目数量:', questions.length);
+            
+            // 显示第一题
+            showQuestion(0);
+        };
+
+        // 根据八字信息选择题目
+        function selectQuestions(baziInfo) {
+            const selectedQuestions = [];
+            const pattern = baziInfo.pattern.main;
+            const candidateTypes = baziInfo.candidateTypes;
+            
+            // 从题库中选择相关题目
+            // 1. 基础验证题（5题）
+            selectedQuestions.push(...getBasicQuestions().slice(0, 5));
+            
+            // 2. 格局特征题（8题）
+            selectedQuestions.push(...getPatternQuestions(pattern).slice(0, 8));
+            
+            // 3. 十神特质题（7题）
+            selectedQuestions.push(...getTenGodQuestions(baziInfo.tenGods).slice(0, 7));
+            
+            return selectedQuestions;
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+            
+            currentQuestionIndex = index;
+            const question = questions[index];
+            
+            // 更新进度
+            updateProgress();
+            
+            // 显示题目
+            document.getElementById('questionTitle').textContent = 
+                `${index + 1}. ${question.title}`;
+            
+            // 显示选项
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, optionIndex) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option.text;
+                
+                // 如果已经回答过，显示选中状态
+                if (answers[question.id] === optionIndex) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionDiv.onclick = function() {
+                    selectOption(question.id, optionIndex);
+                };
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // 更新按钮状态
+            updateButtons();
+        }
+
+        // 选择选项
+        function selectOption(questionId, optionIndex) {
+            // 保存答案
+            answers[questionId] = optionIndex;
+            
+            // 更新UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, idx) => {
+                if (idx === optionIndex) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+            
+            // 更新按钮状态
+            updateButtons();
+            
+            // 自动进入下一题（延迟一下让用户看到选择）
+            setTimeout(() => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    nextQuestion();
+                }
+            }, 300);
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            } else {
+                // 最后一题，提交答案
+                submitAnswers();
+            }
+        }
+
+        // 上一题
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `${currentQuestionIndex + 1}/${questions.length}`;
+        }
+
+        // 更新按钮状态
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // 上一题按钮
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            // 下一题按钮
+            if (answers[currentQuestion.id] !== undefined) {
+                nextBtn.disabled = false;
+                if (currentQuestionIndex === questions.length - 1) {
+                    nextBtn.textContent = '查看结果';
+                } else {
+                    nextBtn.textContent = '下一题';
+                }
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.textContent = '请选择答案';
+            }
+        }
+
+        // 提交答案并计算结果
+        function submitAnswers() {
+            // 显示加载动画
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            // 模拟计算过程
+            setTimeout(() => {
+                // 计算最终人格类型
+                const personalityTypeId = calculatePersonalityType();
+                
+                // 保存结果
+                const result = {
+                    baziInfo: baziInfo,
+                    answers: answers,
+                    personalityTypeId: personalityTypeId,
+                    personalityType: personalityTypes[personalityTypeId],
+                    timestamp: new Date().toISOString()
+                };
+                
+                localStorage.setItem('testResult', JSON.stringify(result));
+                
+                // 跳转到结果页面
+                window.location.href = 'result.html';
+            }, 2000);
+        }
+
+        // 计算人格类型
+        function calculatePersonalityType() {
+            // 基于八字格局和答案计算最匹配的人格类型
+            const candidateTypes = baziInfo.candidateTypes;
+            let scores = {};
+            
+            // 初始化候选类型分数
+            candidateTypes.forEach(typeId => {
+                scores[typeId] = 100; // 基础分
+            });
+            
+            // 根据答案调整分数
+            questions.forEach((question, index) => {
+                const answer = answers[question.id];
+                if (answer !== undefined) {
+                    const option = question.options[answer];
+                    
+                    // 根据选项的特征调整相应类型的分数
+                    if (option.traits) {
+                        option.traits.forEach(trait => {
+                            candidateTypes.forEach(typeId => {
+                                const type = personalityTypes[typeId];
+                                if (type.traits.includes(trait)) {
+                                    scores[typeId] += 20;
+                                }
+                            });
+                        });
+                    }
+                }
+            });
+            
+            // 找出得分最高的类型
+            let maxScore = 0;
+            let selectedType = candidateTypes[0];
+            
+            Object.keys(scores).forEach(typeId => {
+                if (scores[typeId] > maxScore) {
+                    maxScore = scores[typeId];
+                    selectedType = parseInt(typeId);
+                }
+            });
+            
+            return selectedType;
+        }
+    </script>
+</body>
+</html>
